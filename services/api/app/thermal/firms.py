@@ -15,6 +15,8 @@ import httpx
 FIRMS_AREA_CSV = "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
 NRT_PRODUCTS = frozenset({"VIIRS_SNPP_NRT", "VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT", "MODIS_NRT"})
 # Standard-processing archive products, used for last year's comparison.
+# Last day each retired feed delivered data. Comparisons and cross-checks must not expect it after that.
+RETIRED_AFTER = {"VIIRS_SNPP_NRT": date(2026, 11, 2)}
 ARCHIVE_PRODUCTS = frozenset({"VIIRS_SNPP_SP", "VIIRS_NOAA20_SP", "VIIRS_NOAA21_SP", "MODIS_SP"})
 SATELLITE_NAMES = {"N": "Suomi NPP", "N20": "NOAA-20", "N21": "NOAA-21", "Terra": "Terra", "Aqua": "Aqua", "T": "Terra", "A": "Aqua"}
 _MAP_KEY = re.compile(r"^[A-Za-z0-9]{16,64}$")

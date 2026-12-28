@@ -25,7 +25,7 @@ export default function About() {
         <h2>Where the data comes from</h2>
         <p>
           NASA&apos;s <a className="text-link" href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noreferrer">Fire Information for Resource
-          Management System (FIRMS)</a> publishes heat detections from the VIIRS instrument on three satellites (Suomi NPP, NOAA-20 and NOAA-21).
+          Management System (FIRMS)</a> publishes heat detections from the VIIRS instrument on NOAA-20 and NOAA-21 (and on Suomi NPP until it stopped delivering data on 2 November 2026).
           Each detection is a pixel of about 375 m that was much hotter than its surroundings when a satellite passed over, with its time, a
           confidence level and its <em>fire radiative power</em> (how intense the heat was). Detections usually arrive within about three hours.
           MCHO downloads them about every hour and keeps the last 21 days for 22 countries.

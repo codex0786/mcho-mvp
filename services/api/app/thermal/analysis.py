@@ -284,6 +284,7 @@ def comparable_daily(db: Session, days: list[date], country: str | None = None) 
     Only satellites whose archive was fetched for last year's day are counted on both
     sides, so the totals are like for like. Days with no fetched archive are omitted.
     """
+    from app.thermal.firms import RETIRED_AFTER
     from app.thermal.history import ARCHIVE_FOR, last_year
 
     if not days:
@@ -316,6 +317,8 @@ def comparable_daily(db: Session, days: list[date], country: str | None = None) 
     result: dict[tuple[str, date], dict[str, int]] = {}
     for day in days:
         satellites = fetched.get(prior[day], set()) & families
+        # A retired satellite has last year's data but none this year, which would bias the comparison.
+        satellites = {p for p in satellites if day < RETIRED_AFTER.get(p, date.max)}
         if not satellites:
             continue
         for code in countries:

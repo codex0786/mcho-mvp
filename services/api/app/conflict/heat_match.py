@@ -26,13 +26,15 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.thermal.analysis import BASELINE_DAYS, CELL_DEGREES, PERSISTENT_MIN_DAYS
-from app.thermal.firms import MAX_DAY_RANGE, FirmsError, build_area_url, fetch_csv, parse_csv
+from app.thermal.firms import MAX_DAY_RANGE, RETIRED_AFTER, FirmsError, build_area_url, fetch_csv, parse_csv
 from app.thermal.history import ARCHIVE_FOR, availability_url, fetch_csv_any, parse_availability
 from app.thermal.tracks import haversine_km
 
 logger = logging.getLogger("mcho.ucdp.heat")
 
 FAMILIES = ("VIIRS_NOAA20_NRT", "VIIRS_SNPP_NRT")  # two satellites, about four passes a day between them
+# Used for windows that reach past the Suomi NPP retirement.
+CURRENT_FAMILIES = ("VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT")
 RADIUS_KM = {1: 5.0, 2: 25.0}
 WINDOW_PAD_DAYS = 1
 MAX_REQUESTS_PER_RUN = 200  # FIRMS allows 5,000 per 10 minutes per key; the hourly heat refresh uses a few
@@ -150,7 +152,8 @@ def check_pending_events(db: Session, client: httpx.Client, now: datetime, max_r
     checked = requests = fetched = 0
     for group in group_events([dict(r) for r in rows]):
         first, last = group_days(group)
-        plans = {family: plan_chunks(first, last, family, ranges) for family in FAMILIES}
+        families = FAMILIES if last < RETIRED_AFTER["VIIRS_SNPP_NRT"] else CURRENT_FAMILIES
+        plans = {family: plan_chunks(first, last, family, ranges) for family in families}
         if any(plan is None for plan in plans.values()):
             continue  # some days are not in FIRMS yet; try again later
         cost = sum(len(plan) for plan in plans.values() if plan)
